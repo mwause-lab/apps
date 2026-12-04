@@ -77,7 +77,11 @@ if (!$user): ?>
     <?php endif; ?>
     <?php foreach ($store['apps'] as $a): ?>
       <div class="app">
-        <div class="icon"><?= h($a['symbol'] ?? '📦') ?></div>
+        <?php if (!empty($a['icon'])): ?>
+          <img class="icon" style="background:none" alt="" src="icon.php?app=<?= urlencode($a['id']) ?>&amp;h=<?= urlencode($a['icon_hash'] ?? '') ?>">
+        <?php else: ?>
+          <div class="icon"><?= h($a['symbol'] ?? '📦') ?></div>
+        <?php endif; ?>
         <div>
           <div class="name"><?= h($a['name']) ?></div>
           <div class="muted">Version <?= h($a['version']) ?> · <?= format_date($a['datum'] ?? null) ?> · <?= format_mb((int)$a['groesse']) ?></div>

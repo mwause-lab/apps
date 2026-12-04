@@ -16,6 +16,7 @@ if (isset($_GET['pruefen'])) {
 $store = store_data();
 foreach ($store['apps'] as &$a) {
     $a['download'] = 'dl.php?app=' . rawurlencode($a['id']);
+    if (!empty($a['icon'])) $a['icon'] = 'icon.php?app=' . rawurlencode($a['id']) . '&h=' . rawurlencode($a['icon_hash'] ?? '');
     unset($a['apk']);
 }
 unset($a);

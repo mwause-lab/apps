@@ -30,6 +30,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Werkzeuge für App-Symbole
+        run: pip install --quiet cairosvg pillow
+
       - name: Store bauen
         env:
           GH_TOKEN: ${{ secrets.STORE_TOKEN }}
@@ -49,6 +52,7 @@ jobs:
           mv _allinkl/app/store _allinkl/store
           cp _site/apps.json _allinkl/store/
           cp -r _site/apks _allinkl/store/
+          if [ -d _site/icons ]; then cp -r _site/icons _allinkl/store/; fi
           if [ -n "$SETUP_CODE" ]; then
             printf '{"hash":"%s"}' "$(printf '%s' "$SETUP_CODE" | sha256sum | cut -d' ' -f1)" > _allinkl/app/_daten/setup_code.json
           fi

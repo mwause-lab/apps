@@ -19,6 +19,9 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from icons import Repo, render_icon  # noqa: E402
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "_site"
 
@@ -54,6 +57,35 @@ def apk_info(apk):
     if not m:
         return {}
     return {"paket": m.group(1), "version_code": int(m.group(2) or 0), "version_name": m.group(3)}
+
+
+def repo_files(repo):
+    """Dateizugriff auf das Quell-Repo für das Symbol"""
+    tree = gh_api(f"repos/{repo}/git/trees/HEAD?recursive=1")
+    paths = [t["path"] for t in tree.get("tree", []) if t.get("type") == "blob"]
+
+    def read(p):
+        r = subprocess.run(["gh", "api", f"repos/{repo}/contents/{p}", "-H", "Accept: application/vnd.github.raw"],
+                           capture_output=True)
+        return r.stdout if r.returncode == 0 else None
+
+    return Repo(paths, read)
+
+
+def make_icon(app, icon_dir):
+    """Original-Symbol rendern → (Dateiname, Hash) oder (None, None)"""
+    try:
+        png = render_icon(repo_files(app["repo"]))
+    except Exception as e:  # Symbol ist nur Zierde – nie den Store daran scheitern lassen
+        warn(f"{app['name']}: Symbol nicht erzeugt ({e})")
+        return None, None
+    if not png:
+        print(f"  {app['name']}: kein Symbol gefunden – Emoji bleibt")
+        return None, None
+    icon_dir.mkdir(exist_ok=True)
+    name = f"{safe(app['id'])}.png"
+    (icon_dir / name).write_bytes(png)
+    return name, hashlib.sha1(png).hexdigest()[:12]
 
 
 def pick_asset(assets, pattern):
@@ -113,6 +145,10 @@ def build_app(app, apk_dir, tmp):
         "aenderungen": (release.get("body") or "")[:3000],
     }
     entry.update({k: v for k, v in info.items() if k in ("paket", "version_code")})
+    icon, h = make_icon(app, apk_dir.parent / "icons")
+    if icon:
+        entry["icon"] = f"icons/{icon}"
+        entry["icon_hash"] = h
     return entry
 
 
