@@ -1,5 +1,15 @@
 # mwause-lab Apps – privater App-Store
 
+**Hauptadresse (mit Anmeldung): https://apps.mwpages.eu** – Verwaltung unter `/admin.php`.
+Die Action lädt Store und PHP-Dateien (`server/`) per FTPS zu all-inkl hoch.
+Benutzerdaten und Einstellungen liegen dort in `_daten/` und werden beim Upload nie überschrieben.
+Secrets: `STORE_TOKEN`, `FTP_HOST`, `FTP_USER`, `FTP_PASSWORD`, `STORE_SETUP_CODE` (nur für die Ersteinrichtung).
+
+Schnittstelle für die Store-App (HTTP Basic Auth mit Store-Zugang):
+`/api.php` (Katalog), `/api.php?pruefen=1` (Anmeldung prüfen), `/dl.php?app=<id>` (APK).
+
+Die GitHub-Pages-Seite unten läuft vorerst parallel weiter.
+
 Store-Seite (GitHub Pages) mit den freigegebenen Android-Apps aus den privaten mwause-lab-Repos.
 Der Quellcode bleibt privat – hier liegen nur Katalog, Store-Seite und die Build-Logik.
 Die APKs werden nicht ins Repo eingecheckt, sondern bei jedem Lauf frisch aus den Releases geholt.
