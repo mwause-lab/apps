@@ -1,6 +1,6 @@
 <?php
 // Admin-Tool: Zugänge, App-Freigabe, Status, Einstellungen
-require __DIR__ . '/lib.php';
+require __DIR__ . '/ops.php';
 start_session();
 
 $cfg = config();
@@ -107,66 +107,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $users = users();
     $name = trim((string)($_POST['name'] ?? ''));
 
+    $back = function (string $tab, array $r) { redirect_tab($tab, $r[1], $r[0] ? 'ok' : 'err'); };
     switch ($a) {
         case 'user_neu':
             $pw = (string)$_POST['passwort'];
-            if (!valid_name($name)) redirect_tab('zugaenge', 'Name: 2–40 Zeichen, nur Buchstaben, Ziffern, Punkt, Minus, Unterstrich.', 'err');
-            if (isset($users[$name]) || strcasecmp($name, $cfg['admin']['name']) === 0) redirect_tab('zugaenge', "„{$name}“ gibt es schon.", 'err');
-            if (strlen($pw) < 8) redirect_tab('zugaenge', 'Passwort: mindestens 8 Zeichen.', 'err');
-            $users[$name] = ['hash' => password_hash($pw, PASSWORD_DEFAULT), 'aktiv' => true, 'v' => 1,
-                             'angelegt' => date('c'), 'letzter_login' => null, 'notiz' => trim((string)($_POST['notiz'] ?? ''))];
-            save_users($users);
-            $_SESSION['zugang'] = ['name' => $name, 'pw' => $pw, 'neu' => true];
-            redirect_tab('zugaenge', "Zugang „{$name}“ angelegt.");
+            $r = op_user_create($name, $pw, (string)($_POST['notiz'] ?? ''));
+            if ($r[0]) $_SESSION['zugang'] = ['name' => $name, 'pw' => $pw, 'neu' => true];
+            $back('zugaenge', $r);
 
         case 'user_pw':
             $pw = (string)$_POST['passwort'];
-            if (!isset($users[$name])) redirect_tab('zugaenge', 'Unbekannter Zugang.', 'err');
-            if (strlen($pw) < 8) redirect_tab('zugaenge', 'Passwort: mindestens 8 Zeichen.', 'err');
-            $users[$name]['hash'] = password_hash($pw, PASSWORD_DEFAULT);
-            $users[$name]['v'] = (int)($users[$name]['v'] ?? 1) + 1;   // bestehende Anmeldungen beenden
-            save_users($users);
-            $_SESSION['zugang'] = ['name' => $name, 'pw' => $pw, 'neu' => false];
-            redirect_tab('zugaenge', "Neues Passwort für „{$name}“ gesetzt.");
+            $r = op_user_password($name, $pw);
+            if ($r[0]) $_SESSION['zugang'] = ['name' => $name, 'pw' => $pw, 'neu' => false];
+            $back('zugaenge', $r);
 
-        case 'user_aktiv':
-            if (!isset($users[$name])) redirect_tab('zugaenge', 'Unbekannter Zugang.', 'err');
-            $users[$name]['aktiv'] = empty($users[$name]['aktiv']);
-            save_users($users);
-            redirect_tab('zugaenge', "„{$name}“ " . ($users[$name]['aktiv'] ? 'entsperrt.' : 'gesperrt.'));
-
-        case 'user_loeschen':
-            unset($users[$name]);
-            save_users($users);
-            redirect_tab('zugaenge', "„{$name}“ gelöscht.");
-
-        case 'apps_speichern':
-            [$st, $file] = github('GET', '/repos/' . REPO . '/contents/katalog.json?ref=main');
-            if ($st !== 200) redirect_tab('apps', 'Katalog konnte nicht geladen werden: ' . ($file['message'] ?? $st), 'err');
-            $kat = json_decode(base64_decode($file['content']), true);
-            $an = (array)($_POST['frei'] ?? []);
-            $plus = $minus = [];
-            foreach ($kat['apps'] as &$app) {
-                $neu = in_array($app['id'], $an, true);
-                if ($neu !== !empty($app['freigegeben'])) { if ($neu) $plus[] = $app['name']; else $minus[] = $app['name']; }
-                $app['freigegeben'] = $neu;
-            }
-            unset($app);
-            if (!$plus && !$minus) redirect_tab('apps', 'Keine Änderung.');
-            $teile = [];
-            if ($plus) $teile[] = 'freigegeben: ' . implode(', ', $plus);
-            if ($minus) $teile[] = 'gesperrt: ' . implode(', ', $minus);
-            [$st, $res] = github('PUT', '/repos/' . REPO . '/contents/katalog.json', [
-                'message' => 'Store-Freigabe geändert – ' . implode('; ', $teile),
-                'content' => base64_encode(json_encode($kat, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n"),
-                'sha' => $file['sha'], 'branch' => 'main']);
-            if ($st !== 200 && $st !== 201) redirect_tab('apps', 'Speichern fehlgeschlagen: ' . ($res['message'] ?? $st), 'err');
-            redirect_tab('apps', 'Gespeichert – der Store wird jetzt neu gebaut (1–2 Minuten).');
-
-        case 'store_bauen':
-            [$st, $res] = github('POST', '/repos/' . REPO . '/actions/workflows/' . WORKFLOW . '/dispatches', ['ref' => 'main']);
-            if ($st !== 204) redirect_tab('status', 'Konnte nicht gestartet werden: ' . ($res['message'] ?? $st) . ' (Token braucht „Actions: Read and write“).', 'err');
-            redirect_tab('status', 'Aktualisierung gestartet – dauert 1–2 Minuten.');
+        case 'user_aktiv':    $back('zugaenge', op_user_toggle($name));
+        case 'user_loeschen': $back('zugaenge', op_user_delete($name));
+        case 'apps_speichern': $back('apps', op_catalog_set(array_map('strval', (array)($_POST['frei'] ?? []))));
+        case 'store_bauen':   $back('status', op_build());
 
         case 'admin_pw':
             if (!password_verify((string)$_POST['alt'], $cfg['admin']['hash'])) redirect_tab('einstellungen', 'Bisheriges Passwort falsch.', 'err');
@@ -283,14 +241,15 @@ $tabs = ['zugaenge' => '👥 Zugänge', 'apps' => '📦 Apps', 'status' => '📊
   </script>
 
 <?php elseif ($tab === 'apps'):
-    [$st, $file] = github('GET', '/repos/' . REPO . '/contents/katalog.json?ref=main');
-    $kat = $st === 200 ? json_decode(base64_decode($file['content']), true) : null;
+    [$katOk, $katMsg, $katData] = op_catalog_get();
+    $kat = $katOk ? ['apps' => $katData['apps']] : null;
+    $file = ['message' => $katMsg]; $st = 0;
     $live = [];
     foreach (store_data()['apps'] as $x) $live[$x['id']] = $x; ?>
   <div class="card">
     <h2>Freigabe</h2>
     <?php if (!$kat): ?>
-      <div class="msg err">Katalog nicht erreichbar: <?= h($file['message'] ?? $st) ?></div>
+      <div class="msg err"><?= h($katMsg) ?></div>
     <?php else: ?>
     <form method="post">
       <?= csrf_field() ?><input type="hidden" name="aktion" value="apps_speichern">
