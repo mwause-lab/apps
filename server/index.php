@@ -63,6 +63,14 @@ if (!$user): ?>
     („Unbekannte Apps installieren“) – einmal erlauben, dann geht es weiter.
   </div>
 
+  <?php
+    // AppCenter zuerst – damit kommen alle weiteren Updates automatisch
+    usort($store['apps'], function ($x, $y) { return ($y['id'] === 'appcenter') <=> ($x['id'] === 'appcenter'); });
+    if ($store['apps'] && $store['apps'][0]['id'] === 'appcenter'): ?>
+    <div class="hint">💡 <strong>Tipp:</strong> Installiere zuerst das <strong>AppCenter</strong>. Dort meldest du dich mit
+      denselben Zugangsdaten an und kannst alle Apps installieren – Updates kommen dann automatisch.</div>
+  <?php endif; ?>
+
   <div class="card">
     <?php if (!$store['apps']): ?>
       <div class="muted" style="text-align:center;padding:30px 0">Noch keine Apps verfügbar.</div>

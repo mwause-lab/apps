@@ -5,6 +5,14 @@
   },
   "apps": [
     {
+      "id": "appcenter",
+      "name": "AppCenter",
+      "repo": "mwause-lab/AppCenter",
+      "symbol": "🛍️",
+      "beschreibung": "Der App-Store fürs Handy: alle Apps installieren und automatisch aktuell halten.",
+      "freigegeben": true
+    },
+    {
       "id": "e2toolbox",
       "name": "E2 Toolbox",
       "repo": "mwause-lab/E2ToolboxMW",
