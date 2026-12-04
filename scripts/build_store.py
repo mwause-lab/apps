@@ -105,6 +105,8 @@ def build_app(app, apk_dir, tmp):
     repo = app["repo"]
     pattern = re.compile(app.get("apk_muster", r"\.apk$"), re.IGNORECASE)
     releases = gh_api(f"repos/{repo}/releases?per_page=20")
+    # Neueste zuerst – die Reihenfolge der GitHub-Liste ist nicht immer verlässlich
+    releases.sort(key=lambda r: r.get("published_at") or r.get("created_at") or "", reverse=True)
 
     release = asset = None
     for rel in releases:
