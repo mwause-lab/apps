@@ -48,13 +48,13 @@ if (empty($cfg['admin'])) {
         <form method="post" autocomplete="off">
           <?= csrf_field() ?>
           <label>Einrichtungscode (Secret STORE_SETUP_CODE)</label>
-          <input type="password" name="code" required>
+          <input type="password" name="code" required data-eye>
           <label>Admin-Name</label>
           <input type="text" name="name" autocapitalize="none" required value="<?= h($_POST['name'] ?? '') ?>">
           <label>Admin-Passwort (mind. 10 Zeichen)</label>
-          <input type="password" name="passwort" autocomplete="new-password" required>
+          <input type="password" name="passwort" autocomplete="new-password" required data-eye>
           <label>Passwort wiederholen</label>
-          <input type="password" name="passwort2" autocomplete="new-password" required>
+          <input type="password" name="passwort2" autocomplete="new-password" required data-eye>
           <label>GitHub-Token (Repo „apps“: Contents + Actions, Read and write) – optional, später änderbar</label>
           <input type="password" name="token">
           <?php if ($msg): ?><div class="msg <?= $msg[1] ?>"><?= h($msg[0]) ?></div><?php endif; ?>
@@ -85,7 +85,7 @@ if (!$me || !$me['admin']) {
         <form method="post">
           <?= csrf_field() ?><input type="hidden" name="aktion" value="login">
           <label>Admin-Name</label><input type="text" name="name" autocomplete="username" autocapitalize="none" required autofocus>
-          <label>Passwort</label><input type="password" name="passwort" autocomplete="current-password" required>
+          <label>Passwort</label><input type="password" name="passwort" autocomplete="current-password" required data-pw data-eye autocapitalize="none">
           <?php if ($msg): ?><div class="msg err"><?= h($msg[0]) ?></div><?php endif; ?>
           <div style="margin-top:14px"><button>Anmelden</button></div>
         </form>
@@ -192,8 +192,9 @@ $tabs = ['zugaenge' => '👥 Zugänge', 'apps' => '📦 Apps', 'status' => '📊
       <?= csrf_field() ?><input type="hidden" name="aktion" value="user_neu">
       <div class="grid2">
         <div><label>Name</label><input type="text" name="name" autocapitalize="none" required></div>
-        <div><label>Passwort (mind. 8 Zeichen)</label>
-          <div class="row" style="flex-wrap:nowrap"><input type="text" name="passwort" id="neupw" required>
+        <div><label>Passwort (XXXX-XXXX-XXXX)</label>
+          <div class="row" style="flex-wrap:nowrap"><input type="text" name="passwort" id="neupw" required data-pw maxlength="14" placeholder="XXXX-XXXX-XXXX"
+              pattern="[A-Za-z0-9]{4}-[A-Za-z0-9]{4}-[A-Za-z0-9]{4}" title="Format XXXX-XXXX-XXXX" autocapitalize="none" autocorrect="off" spellcheck="false">
             <button type="button" class="sec small" onclick="genPw('neupw')">🎲</button></div></div>
       </div>
       <label>Notiz (optional, z. B. wer das ist)</label><input type="text" name="notiz">
@@ -216,7 +217,8 @@ $tabs = ['zugaenge' => '👥 Zugänge', 'apps' => '📦 Apps', 'status' => '📊
             <details style="grid-column:auto"><summary class="muted" style="cursor:pointer">Passwort</summary>
               <form method="post" class="row" style="margin-top:6px;flex-wrap:nowrap" autocomplete="off">
                 <?= csrf_field() ?><input type="hidden" name="aktion" value="user_pw"><input type="hidden" name="name" value="<?= h($n) ?>">
-                <input type="text" name="passwort" id="pw_<?= h($n) ?>" required style="width:150px">
+                <input type="text" name="passwort" id="pw_<?= h($n) ?>" required style="width:170px" data-pw maxlength="14" placeholder="XXXX-XXXX-XXXX"
+                  pattern="[A-Za-z0-9]{4}-[A-Za-z0-9]{4}-[A-Za-z0-9]{4}" title="Format XXXX-XXXX-XXXX" autocapitalize="none" autocorrect="off" spellcheck="false">
                 <button type="button" class="sec small" onclick="genPw('pw_<?= h($n) ?>')">🎲</button>
                 <button class="small">Setzen</button>
               </form>
@@ -305,10 +307,10 @@ $tabs = ['zugaenge' => '👥 Zugänge', 'apps' => '📦 Apps', 'status' => '📊
     <h2>Admin-Passwort ändern</h2>
     <form method="post" autocomplete="off">
       <?= csrf_field() ?><input type="hidden" name="aktion" value="admin_pw">
-      <label>Bisheriges Passwort</label><input type="password" name="alt" autocomplete="current-password" required>
+      <label>Bisheriges Passwort</label><input type="password" name="alt" autocomplete="current-password" required data-eye>
       <div class="grid2">
-        <div><label>Neues Passwort (mind. 10)</label><input type="password" name="passwort" autocomplete="new-password" required></div>
-        <div><label>Wiederholen</label><input type="password" name="passwort2" autocomplete="new-password" required></div>
+        <div><label>Neues Passwort (mind. 10)</label><input type="password" name="passwort" autocomplete="new-password" required data-eye></div>
+        <div><label>Wiederholen</label><input type="password" name="passwort2" autocomplete="new-password" required data-eye></div>
       </div>
       <div style="margin-top:12px"><button>Ändern</button></div>
     </form>

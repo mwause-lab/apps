@@ -38,7 +38,8 @@ if (!$user): ?>
         <label for="n">Name</label>
         <input type="text" id="n" name="name" autocomplete="username" autocapitalize="none" required autofocus>
         <label for="p">Passwort</label>
-        <input type="password" id="p" name="passwort" autocomplete="current-password" required>
+        <input type="password" id="p" name="passwort" autocomplete="current-password" required data-pw data-eye
+          placeholder="XXXX-XXXX-XXXX" autocapitalize="none" autocorrect="off" spellcheck="false">
         <?php if ($fehler): ?><div class="msg err"><?= h($fehler) ?></div><?php endif; ?>
         <div style="margin-top:14px"><button>Anmelden</button></div>
       </form>

@@ -21,7 +21,7 @@ function op_user_create(string $name, string $pw, string $notiz): array
     $admin = config()['admin']['name'] ?? '';
     if (!valid_name($name)) return [false, 'Name: 2–40 Zeichen, nur Buchstaben, Ziffern, Punkt, Minus, Unterstrich.', []];
     if (isset($users[$name]) || strcasecmp($name, $admin) === 0) return [false, "„{$name}“ gibt es schon.", []];
-    if (strlen($pw) < 8) return [false, 'Passwort: mindestens 8 Zeichen.', []];
+    if (!valid_user_pw($pw)) return [false, PW_FORMAT_TEXT, []];
     $users[$name] = ['hash' => password_hash($pw, PASSWORD_DEFAULT), 'aktiv' => true, 'v' => 1,
                      'angelegt' => date('c'), 'letzter_login' => null, 'notiz' => trim($notiz)];
     save_users($users);
@@ -32,7 +32,7 @@ function op_user_password(string $name, string $pw): array
 {
     $users = users();
     if (!isset($users[$name])) return [false, 'Unbekannter Zugang.', []];
-    if (strlen($pw) < 8) return [false, 'Passwort: mindestens 8 Zeichen.', []];
+    if (!valid_user_pw($pw)) return [false, PW_FORMAT_TEXT, []];
     $users[$name]['hash'] = password_hash($pw, PASSWORD_DEFAULT);
     $users[$name]['v'] = (int)($users[$name]['v'] ?? 1) + 1;   // bestehende Anmeldungen beenden
     save_users($users);

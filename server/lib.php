@@ -36,6 +36,18 @@ function store_data(): array { return json_load(STORE . '/apps.json', ['apps' =>
 function h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 function valid_name(string $n): bool { return (bool)preg_match('/^[A-Za-z0-9._-]{2,40}$/', $n); }
 
+/** Zugangs-Passwörter haben das Format XXXX-XXXX-XXXX (Buchstaben/Ziffern) */
+const PW_FORMAT_TEXT = 'Passwort im Format XXXX-XXXX-XXXX (nur Buchstaben und Ziffern).';
+function valid_user_pw(string $p): bool { return (bool)preg_match('/^[A-Za-z0-9]{4}-[A-Za-z0-9]{4}-[A-Za-z0-9]{4}$/', $p); }
+
+/** Passwort prüfen – die Eingabefelder fügen Bindestriche automatisch ein,
+ *  daher zählt auch die Variante ohne Bindestriche (für ältere/freie Passwörter). */
+function pw_matches(string $pw, string $hash): bool
+{
+    if (password_verify($pw, $hash)) return true;
+    return strpos($pw, '-') !== false && password_verify(str_replace('-', '', $pw), $hash);
+}
+
 // ---------- Sitzung ----------
 function is_https(): bool
 {
@@ -101,12 +113,12 @@ function check_login(string $name, string $pw): ?array
 {
     if (throttled()) return null;
     $cfg = config();
-    if (!empty($cfg['admin']) && hash_equals($cfg['admin']['name'], $name) && password_verify($pw, $cfg['admin']['hash'])) {
+    if (!empty($cfg['admin']) && hash_equals($cfg['admin']['name'], $name) && pw_matches($pw, $cfg['admin']['hash'])) {
         clear_fail();
         return ['name' => $name, 'admin' => true, 'v' => (int)($cfg['admin']['v'] ?? 1)];
     }
     $u = users();
-    if (isset($u[$name]) && !empty($u[$name]['aktiv']) && password_verify($pw, $u[$name]['hash'])) {
+    if (isset($u[$name]) && !empty($u[$name]['aktiv']) && pw_matches($pw, $u[$name]['hash'])) {
         clear_fail();
         $u[$name]['letzter_login'] = date('c');
         save_users($u);
@@ -292,6 +304,23 @@ function page_foot(): void
     var saved = 'system'; try { saved = localStorage.getItem('theme') || 'system'; } catch (e) {}
     apply(saved);
     if (sel) { sel.value = saved; sel.onchange = function () { apply(sel.value); try { localStorage.setItem('theme', sel.value); } catch (e) {} }; }
+    // Bindestriche XXXX-XXXX-XXXX beim fortlaufenden Tippen bzw. Einfügen
+    document.querySelectorAll('input[data-pw]').forEach(function (el) {
+      el.addEventListener('input', function (ev) {
+        var v = el.value;
+        if (ev.inputType === 'insertText' && /^([A-Za-z0-9]{4}|[A-Za-z0-9]{4}-[A-Za-z0-9]{4})$/.test(v)) el.value = v + '-';
+        else if (ev.inputType === 'insertFromPaste' && /^[A-Za-z0-9]{12}$/.test(v)) el.value = v.replace(/(.{4})(.{4})(.{4})/, '$1-$2-$3');
+      });
+    });
+    // Passwort sichtbar machen
+    document.querySelectorAll('input[type=password][data-eye]').forEach(function (el) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'sec small'; b.textContent = '👁'; b.title = 'Passwort zeigen';
+      b.style.marginLeft = '6px';
+      var wrap = document.createElement('div'); wrap.className = 'row'; wrap.style.flexWrap = 'nowrap';
+      el.parentNode.insertBefore(wrap, el); wrap.appendChild(el); wrap.appendChild(b);
+      b.onclick = function () { var t = el.type === 'password'; el.type = t ? 'text' : 'password'; b.textContent = t ? '🙈' : '👁'; };
+    });
     document.querySelectorAll('[data-confirm]').forEach(function (el) {
       el.addEventListener('click', function (ev) { if (!confirm(el.getAttribute('data-confirm'))) ev.preventDefault(); });
     });
