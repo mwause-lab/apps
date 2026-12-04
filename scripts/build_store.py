@@ -76,7 +76,8 @@ def build_app(app, apk_dir, tmp):
 
     release = asset = None
     for rel in releases:
-        if rel.get("draft"):
+        # Entwürfe und Test-Versionen (Vorab-Releases aus Umbau-Zweigen) nie in den Store
+        if rel.get("draft") or (rel.get("prerelease") and not app.get("vorabversionen")):
             continue
         asset = pick_asset(rel.get("assets", []), pattern)
         if asset:
