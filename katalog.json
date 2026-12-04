@@ -10,7 +10,7 @@
       "repo": "mwause-lab/E2ToolboxMW",
       "symbol": "📡",
       "beschreibung": "Werkzeugkasten für Enigma2-Receiver: Plugins prüfen und installieren, Kanallisten, Wartung.",
-      "freigegeben": false
+      "freigegeben": true
     },
     {
       "id": "md-bibliothek",
@@ -18,7 +18,7 @@
       "repo": "mwause-lab/md-bibliothek",
       "symbol": "📚",
       "beschreibung": "Markdown-Dateien importieren, nach Überschriften geordnet lesen und durchsuchen.",
-      "freigegeben": false
+      "freigegeben": true
     },
     {
       "id": "e2simpleplayer",
@@ -26,7 +26,7 @@
       "repo": "mwause-lab/E2SimplePlayer",
       "symbol": "▶️",
       "beschreibung": "Receiver im WLAN finden, Kanalliste anzeigen und den laufenden Kanal aufs Handy streamen.",
-      "freigegeben": false
+      "freigegeben": true
     },
     {
       "id": "zeroconnect",
@@ -34,7 +34,7 @@
       "repo": "mwause-lab/ZeroConnect",
       "symbol": "🔗",
       "beschreibung": "Fernverbindung zur eigenen Enigma2-Box per ZeroTier – Helfer für die E2 Toolbox.",
-      "freigegeben": false
+      "freigegeben": true
     },
     {
       "id": "netscan",
@@ -42,7 +42,7 @@
       "repo": "mwause-lab/netscan",
       "symbol": "🔍",
       "beschreibung": "Netzwerk-Scanner: alle Geräte im Heimnetz finden und anzeigen.",
-      "freigegeben": false
+      "freigegeben": true
     },
     {
       "id": "lancast",
