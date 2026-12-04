@@ -29,11 +29,21 @@
       "freigegeben": true
     },
     {
-      "id": "e2simpleplayer",
-      "name": "E2 Simple Player",
+      "id": "simpleplayer64",
+      "name": "SimplePlayer64",
       "repo": "mwause-lab/E2SimplePlayer",
+      "apk_muster": "^SimplePlayer64-.*\\.apk$",
       "symbol": "▶️",
-      "beschreibung": "Receiver im WLAN finden, Kanalliste anzeigen und den laufenden Kanal aufs Handy streamen.",
+      "beschreibung": "E2 Simple Player für aktuelle Handys (64 Bit): Receiver im WLAN finden, Kanalliste anzeigen und den laufenden Kanal aufs Handy streamen.",
+      "freigegeben": true
+    },
+    {
+      "id": "simpleplayer32",
+      "name": "SimplePlayer32",
+      "repo": "mwause-lab/E2SimplePlayer",
+      "apk_muster": "^SimplePlayer32-.*\\.apk$",
+      "symbol": "▶️",
+      "beschreibung": "E2 Simple Player für ältere Geräte und Fire-Tablets (32 Bit). Gleiche App wie SimplePlayer64 – nur eine von beiden installieren.",
       "freigegeben": true
     },
     {
