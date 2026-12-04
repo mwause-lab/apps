@@ -74,7 +74,7 @@
       "repo": "mwause-lab/BoxCSABench",
       "symbol": "⏱️",
       "beschreibung": "Misst die CSA-Entschlüsselungsleistung von Sat-Receivern.",
-      "freigegeben": false
+      "freigegeben": true
     },
     {
       "id": "dokusuche",
