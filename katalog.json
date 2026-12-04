@@ -1,0 +1,88 @@
+{
+  "store": {
+    "name": "mwause-lab Apps",
+    "beschreibung": "Private Android-Apps für Freunde und Familie"
+  },
+  "apps": [
+    {
+      "id": "e2toolbox",
+      "name": "E2 Toolbox",
+      "repo": "mwause-lab/E2ToolboxMW",
+      "symbol": "📡",
+      "beschreibung": "Werkzeugkasten für Enigma2-Receiver: Plugins prüfen und installieren, Kanallisten, Wartung.",
+      "freigegeben": false
+    },
+    {
+      "id": "md-bibliothek",
+      "name": "MD Bibliothek",
+      "repo": "mwause-lab/md-bibliothek",
+      "symbol": "📚",
+      "beschreibung": "Markdown-Dateien importieren, nach Überschriften geordnet lesen und durchsuchen.",
+      "freigegeben": false
+    },
+    {
+      "id": "e2simpleplayer",
+      "name": "E2 Simple Player",
+      "repo": "mwause-lab/E2SimplePlayer",
+      "symbol": "▶️",
+      "beschreibung": "Receiver im WLAN finden, Kanalliste anzeigen und den laufenden Kanal aufs Handy streamen.",
+      "freigegeben": false
+    },
+    {
+      "id": "zeroconnect",
+      "name": "ZeroConnect",
+      "repo": "mwause-lab/ZeroConnect",
+      "symbol": "🔗",
+      "beschreibung": "Fernverbindung zur eigenen Enigma2-Box per ZeroTier – Helfer für die E2 Toolbox.",
+      "freigegeben": false
+    },
+    {
+      "id": "netscan",
+      "name": "NetScan",
+      "repo": "mwause-lab/netscan",
+      "symbol": "🔍",
+      "beschreibung": "Netzwerk-Scanner: alle Geräte im Heimnetz finden und anzeigen.",
+      "freigegeben": false
+    },
+    {
+      "id": "lancast",
+      "name": "LanCast",
+      "repo": "mwause-lab/LanCast",
+      "symbol": "📺",
+      "beschreibung": "Handy-Bildschirm samt Ton im Heimnetz streamen und im PC-Browser ansehen.",
+      "freigegeben": false
+    },
+    {
+      "id": "nvrlive",
+      "name": "NVR Live",
+      "repo": "mwause-lab/NVRLive",
+      "symbol": "🎥",
+      "beschreibung": "Live-Ansicht für Kameras am Annke-NVR.",
+      "freigegeben": false
+    },
+    {
+      "id": "oscammanager",
+      "name": "OSCam Manager",
+      "repo": "mwause-lab/OSCamManager",
+      "symbol": "🛠️",
+      "beschreibung": "OSCam auf dem Pogoplug installieren und verwalten.",
+      "freigegeben": false
+    },
+    {
+      "id": "boxcsabench",
+      "name": "BoxCSABench",
+      "repo": "mwause-lab/BoxCSABench",
+      "symbol": "⏱️",
+      "beschreibung": "Misst die CSA-Entschlüsselungsleistung von Sat-Receivern.",
+      "freigegeben": false
+    },
+    {
+      "id": "dokusuche",
+      "name": "DokuSuche",
+      "repo": "mwause-lab/DokuSucheAndroid",
+      "symbol": "📄",
+      "beschreibung": "Dokumente in Netzwerkordnern durchsuchen.",
+      "freigegeben": false
+    }
+  ]
+}

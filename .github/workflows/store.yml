@@ -1,0 +1,58 @@
+name: Store aktualisieren
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - katalog.json
+      - web/**
+      - scripts/**
+      - .github/workflows/store.yml
+  workflow_dispatch:
+  # Quell-Repos können nach einem neuen Build hier anstoßen (später)
+  repository_dispatch:
+    types: [neuer-build]
+  # Zusätzlich alle 6 Stunden neue Releases abholen
+  schedule:
+    - cron: "17 */6 * * *"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Store bauen
+        env:
+          GH_TOKEN: ${{ secrets.STORE_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Secret STORE_TOKEN fehlt (Settings → Secrets and variables → Actions)"
+            exit 1
+          fi
+          python3 scripts/build_store.py
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

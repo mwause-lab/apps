@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mwause-lab Apps</title>
+<style>
+  :root {
+    --bg: #0f1419; --card: #1a2129; --line: #2a333d; --text: #e6edf3;
+    --muted: #8b98a5; --accent: #3b9eff; --accent-text: #fff; --hint: #1d2a38;
+  }
+  :root[data-theme="light"] {
+    --bg: #f4f6f8; --card: #ffffff; --line: #dde3e9; --text: #1a2129;
+    --muted: #5c6b7a; --accent: #0a6fd6; --accent-text: #fff; --hint: #e6f0fb;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]):not([data-theme="light"]) {
+      --bg: #f4f6f8; --card: #ffffff; --line: #dde3e9; --text: #1a2129;
+      --muted: #5c6b7a; --accent: #0a6fd6; --accent-text: #fff; --hint: #e6f0fb;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { padding: 20px 16px 8px; max-width: 760px; margin: 0 auto;
+           display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  h1 { font-size: 1.4rem; margin: 0; }
+  header p { margin: 2px 0 0; color: var(--muted); font-size: .9rem; }
+  select { background: var(--card); color: var(--text); border: 1px solid var(--line);
+           border-radius: 8px; padding: 6px 8px; font: inherit; font-size: .9rem; }
+  main { max-width: 760px; margin: 0 auto; padding: 8px 16px 40px; }
+  .hint { background: var(--hint); border-radius: 12px; padding: 12px 14px;
+          font-size: .9rem; margin-bottom: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+          padding: 14px; margin-bottom: 12px; display: grid;
+          grid-template-columns: 52px 1fr auto; gap: 12px; align-items: center; }
+  .icon { width: 52px; height: 52px; border-radius: 12px; background: var(--bg);
+          display: grid; place-items: center; font-size: 28px; }
+  .name { font-weight: 600; }
+  .meta { color: var(--muted); font-size: .82rem; }
+  .desc { font-size: .9rem; margin-top: 2px; }
+  a.btn { background: var(--accent); color: var(--accent-text); text-decoration: none;
+          padding: 9px 14px; border-radius: 10px; font-weight: 600; font-size: .9rem; white-space: nowrap; }
+  details { grid-column: 1 / -1; font-size: .85rem; color: var(--muted); }
+  details pre { white-space: pre-wrap; font: inherit; margin: 6px 0 0; }
+  .empty { color: var(--muted); text-align: center; padding: 40px 0; }
+  footer { color: var(--muted); font-size: .8rem; text-align: center; padding-bottom: 24px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="title">Apps</h1>
+    <p id="subtitle"></p>
+  </div>
+  <select id="theme" aria-label="Darstellung">
+    <option value="system">System</option>
+    <option value="light">Hell</option>
+    <option value="dark">Dunkel</option>
+  </select>
+</header>
+<main>
+  <div class="hint">
+    Beim ersten Installieren fragt Android, ob der Browser Apps installieren darf
+    („Unbekannte Apps installieren“) – einmal erlauben, dann geht es weiter.
+  </div>
+  <div id="list"><div class="empty">Lade …</div></div>
+</main>
+<footer id="footer"></footer>
+<script>
+  const themeSel = document.getElementById('theme');
+  function applyTheme(t) {
+    if (t === 'system') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', t);
+  }
+  let saved = 'system';
+  try { saved = localStorage.getItem('theme') || 'system'; } catch (e) {}
+  themeSel.value = saved; applyTheme(saved);
+  themeSel.addEventListener('change', () => {
+    applyTheme(themeSel.value);
+    try { localStorage.setItem('theme', themeSel.value); } catch (e) {}
+  });
+
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const mb = b => (b / 1048576).toFixed(1).replace('.', ',') + ' MB';
+  const day = d => d ? new Date(d).toLocaleDateString('de-DE') : '';
+
+  fetch('apps.json', { cache: 'no-store' })
+    .then(r => r.json())
+    .then(data => {
+      document.getElementById('title').textContent = data.store?.name || 'Apps';
+      document.getElementById('subtitle').textContent = data.store?.beschreibung || '';
+      document.getElementById('footer').textContent = 'Stand: ' + new Date(data.erstellt).toLocaleString('de-DE');
+      const list = document.getElementById('list');
+      if (!data.apps.length) { list.innerHTML = '<div class="empty">Noch keine Apps freigegeben.</div>'; return; }
+      list.innerHTML = data.apps.map(a => `
+        <div class="card">
+          <div class="icon">${esc(a.symbol)}</div>
+          <div>
+            <div class="name">${esc(a.name)}</div>
+            <div class="meta">Version ${esc(a.version)} · ${day(a.datum)} · ${mb(a.groesse)}</div>
+            <div class="desc">${esc(a.beschreibung)}</div>
+          </div>
+          <a class="btn" href="${esc(a.apk)}" download>Installieren</a>
+          ${a.aenderungen ? `<details><summary>Änderungen</summary><pre>${esc(a.aenderungen)}</pre></details>` : ''}
+        </div>`).join('');
+    })
+    .catch(() => {
+      document.getElementById('list').innerHTML = '<div class="empty">Katalog konnte nicht geladen werden.</div>';
+    });
+</script>
+</body>
+</html>
