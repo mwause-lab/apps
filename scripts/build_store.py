@@ -141,7 +141,7 @@ def main():
                 warn(f"{app['name']}: {e}")
                 continue
             if entry:
-                print(f"✓ {app['name']} {entry['version']}")
+                print(f"✓ {app['name']} {entry['version']} paket={entry.get('paket')} code={entry.get('version_code')}")
                 apps.append(entry)
 
     store = {
