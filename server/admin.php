@@ -31,7 +31,7 @@ if (empty($cfg['admin'])) {
             $msg = ['Passwort zu kurz (mind. 10 Zeichen) oder Wiederholung stimmt nicht.', 'err'];
         } else {
             $cfg = ['admin' => ['name' => $name, 'hash' => password_hash($pw, PASSWORD_DEFAULT), 'v' => 1],
-                    'github_token' => trim((string)$_POST['token']), 'eingerichtet' => date('c')];
+                    'github_token' => trim((string)($_POST['token'] ?? '')), 'eingerichtet' => date('c')];
             save_config($cfg);
             login_session(['name' => $name, 'admin' => true, 'v' => 1]);
             redirect_tab('zugaenge', 'Eingerichtet. Willkommen in der Verwaltung!');
@@ -116,6 +116,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $users[$name] = ['hash' => password_hash($pw, PASSWORD_DEFAULT), 'aktiv' => true, 'v' => 1,
                              'angelegt' => date('c'), 'letzter_login' => null, 'notiz' => trim((string)($_POST['notiz'] ?? ''))];
             save_users($users);
+            $_SESSION['zugang'] = ['name' => $name, 'pw' => $pw, 'neu' => true];
             redirect_tab('zugaenge', "Zugang „{$name}“ angelegt.");
 
         case 'user_pw':
@@ -125,6 +126,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $users[$name]['hash'] = password_hash($pw, PASSWORD_DEFAULT);
             $users[$name]['v'] = (int)($users[$name]['v'] ?? 1) + 1;   // bestehende Anmeldungen beenden
             save_users($users);
+            $_SESSION['zugang'] = ['name' => $name, 'pw' => $pw, 'neu' => false];
             redirect_tab('zugaenge', "Neues Passwort für „{$name}“ gesetzt.");
 
         case 'user_aktiv':
@@ -196,7 +198,36 @@ $tabs = ['zugaenge' => '👥 Zugänge', 'apps' => '📦 Apps', 'status' => '📊
 </nav>
 <?php if ($msg): ?><div class="msg <?= h($msg[1]) ?>"><?= h($msg[0]) ?></div><?php endif; ?>
 
-<?php if ($tab === 'zugaenge'): $users = users(); ?>
+<?php if ($tab === 'zugaenge'): $users = users();
+  $zg = $_SESSION['zugang'] ?? null; unset($_SESSION['zugang']);
+  if ($zg):
+    $url = 'https://' . $_SERVER['HTTP_HOST'] . '/';
+    $text = ($zg['neu'] ? "Hallo! Hier ist dein Zugang zu meinem privaten App-Store:" : "Hallo! Hier sind deine neuen Zugangsdaten für meinen App-Store:")
+          . "\n\n🌐 {$url}\n👤 Name: {$zg['name']}\n🔑 Passwort: {$zg['pw']}\n\n"
+          . "Beim ersten Installieren fragt Android, ob der Browser Apps installieren darf – einfach einmal erlauben."; ?>
+  <div class="card" style="border-color:var(--accent)">
+    <h2>📨 Zugangsdaten für <?= h($zg['name']) ?></h2>
+    <p class="muted" style="margin-top:0">Wird nur dieses eine Mal angezeigt – jetzt weitergeben oder notieren.</p>
+    <pre id="zgtext" style="white-space:pre-wrap;font:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;margin:0"><?= h($text) ?></pre>
+    <div class="row" style="margin-top:12px">
+      <button type="button" onclick="zgCopy(this)">📋 Kopieren</button>
+      <button type="button" class="sec" id="zgShare" hidden onclick="zgShareNow()">📤 Teilen</button>
+      <a class="btn sec" href="https://wa.me/?text=<?= rawurlencode($text) ?>" target="_blank" rel="noopener">💬 WhatsApp</a>
+      <a class="btn sec" href="sms:?&body=<?= rawurlencode($text) ?>">✉️ SMS</a>
+    </div>
+  </div>
+  <script>
+    function zgText() { return document.getElementById('zgtext').textContent; }
+    function zgCopy(btn) {
+      var done = function () { btn.textContent = '✅ Kopiert'; setTimeout(function () { btn.textContent = '📋 Kopieren'; }, 2000); };
+      if (navigator.clipboard) navigator.clipboard.writeText(zgText()).then(done, fallback); else fallback();
+      function fallback() { var r = document.createRange(); r.selectNodeContents(document.getElementById('zgtext'));
+        var s = getSelection(); s.removeAllRanges(); s.addRange(r); try { document.execCommand('copy'); done(); } catch (e) {} }
+    }
+    function zgShareNow() { navigator.share({ title: 'Zugang App-Store', text: zgText() }).catch(function () {}); }
+    if (navigator.share) document.getElementById('zgShare').hidden = false;
+  </script>
+  <?php endif; ?>
   <div class="card">
     <h2>Neuer Zugang</h2>
     <form method="post" autocomplete="off">
