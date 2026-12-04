@@ -6,7 +6,11 @@ Die APKs werden nicht ins Repo eingecheckt, sondern bei jedem Lauf frisch aus de
 
 ## App freigeben oder sperren
 
-In `katalog.json` bei der App `"freigegeben": true` bzw. `false` setzen.
+**Per Schalter:** https://mwause-lab.github.io/apps/verwaltung.html öffnen, Token eingeben, Schalter setzen, speichern.
+Der Token dafür braucht nur Zugriff auf das Repo `apps` mit **Contents: Read and write**
+(eigener Token, nicht der `STORE_TOKEN`).
+
+**Von Hand:** in `katalog.json` bei der App `"freigegeben": true` bzw. `false` setzen.
 Nach dem Speichern baut die Action den Store automatisch neu – gesperrte Apps verschwinden dabei auch von der Seite.
 
 Optionale Felder je App:
