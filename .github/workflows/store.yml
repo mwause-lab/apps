@@ -73,6 +73,8 @@ jobs:
           set ssl:verify-certificate true
           set net:max-retries 2
           set net:timeout 30
+          # erst unter Zwischennamen hochladen, dann umbenennen – nie halbe Dateien ausliefern
+          set xfer:use-temp-file true
           mirror -R --verbose _allinkl/app .
           mirror -R --verbose --delete _allinkl/store store
           bye

@@ -19,5 +19,9 @@ header('Content-Type: application/vnd.android.package-archive');
 header('Content-Disposition: attachment; filename="' . basename($file) . '"');
 header('Content-Length: ' . filesize($file));
 header('Cache-Control: private, no-store');
+// Prüfsumme und Version der Datei, die gerade ausgeliefert wird – das AppCenter prüft damit,
+// auch wenn seine App-Liste schon älter ist (neuer Build mit gleicher Versionsnummer)
+if (!empty($app['sha256'])) header('X-APK-SHA256: ' . $app['sha256']);
+header('X-APK-Version: ' . rawurlencode((string)($app['version'] ?? '')));
 header('X-Content-Type-Options: nosniff');
 readfile($file);
