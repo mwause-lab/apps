@@ -5,12 +5,13 @@
   },
   "apps": [
     {
-      "id": "appcenter",
-      "name": "AppCenter",
+      "id": "appzentrale",
+      "name": "AppZentrale",
       "repo": "mwause-lab/AppCenter",
       "symbol": "🛍️",
-      "beschreibung": "Der App-Store fürs Handy: alle Apps installieren und automatisch aktuell halten.",
-      "freigegeben": true
+      "beschreibung": "Der App-Store fürs Handy: alle Apps installieren und Updates im Blick behalten. Ersetzt das frühere „AppCenter“.",
+      "freigegeben": true,
+      "apk_muster": "^AppZentrale-.*\\.apk$"
     },
     {
       "id": "e2toolbox",

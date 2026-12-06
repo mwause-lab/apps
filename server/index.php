@@ -66,10 +66,11 @@ if (!$user): ?>
 
   <?php
     // AppCenter zuerst – damit kommen alle weiteren Updates automatisch
-    usort($store['apps'], function ($x, $y) { return ($y['id'] === 'appcenter') <=> ($x['id'] === 'appcenter'); });
-    if ($store['apps'] && $store['apps'][0]['id'] === 'appcenter'): ?>
-    <div class="hint">💡 <strong>Tipp:</strong> Installiere zuerst das <strong>AppCenter</strong>. Dort meldest du dich mit
-      denselben Zugangsdaten an und kannst alle Apps installieren – Updates kommen dann automatisch.</div>
+    usort($store['apps'], function ($x, $y) { return ($y['id'] === 'appzentrale') <=> ($x['id'] === 'appzentrale'); });
+    if ($store['apps'] && $store['apps'][0]['id'] === 'appzentrale'): ?>
+    <div class="hint">💡 <strong>Tipp:</strong> Installiere zuerst die <strong>AppZentrale</strong>. Dort meldest du dich mit
+      denselben Zugangsdaten an und kannst alle Apps installieren und aktualisieren.
+      Hast du noch das alte <strong>AppCenter</strong>? Bitte deinstallieren – es wird nicht mehr unterstützt.</div>
   <?php endif; ?>
 
   <div class="card">
